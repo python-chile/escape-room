@@ -81,6 +81,31 @@ print(respuesta)`,
     await expect(runButton).toBeEnabled();
   });
 
+  test("un desafío fallido no registra la habitación como completada", async ({
+    page,
+  }) => {
+    const { runButton, feedback, nextLink } = getRunner(page);
+
+    await page.evaluate(() => {
+      localStorage.removeItem("pyschool-progress:v1");
+    });
+
+    await writeCode(page, `print("respuesta incorrecta")`);
+    await runButton.click();
+
+    await expect(feedback).toBeVisible({ timeout: 90_000 });
+    await expect(feedback).not.toHaveClass(/text-emerald-800/);
+    await expect(nextLink).toBeHidden();
+
+    const progress = await page.evaluate(() => {
+      const raw = localStorage.getItem("pyschool-progress:v1");
+
+      return raw ? JSON.parse(raw) : { completedRooms: [] };
+    });
+
+    expect(progress.completedRooms).toEqual([]);
+  });
+
   test("permite detener una ejecución infinita", async ({ page }) => {
     const { runButton, status, output, nextLink } = getRunner(page);
 
