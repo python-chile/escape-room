@@ -31,7 +31,7 @@ export async function runChallenge(
   await runButton.click();
 
   await expect(status).toHaveText(
-    /^(Ejecución terminada|Error|Detenido por tiempo máximo|No se pudo cargar el entorno)$/,
+    /^(Ejecución terminada|Error|Ejecución detenida|Detenido por tiempo máximo|No se pudo cargar el entorno)$/,
     {
       timeout: challenge.chart ? 120_000 : 90_000,
     },
